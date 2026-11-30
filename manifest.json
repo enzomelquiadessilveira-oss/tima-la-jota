@@ -1,16 +1,17 @@
 {
-  "slug": "meu-jogo",
-  "title": "Nome do meu jogo",
-  "author": "Seu nome",
-  "authorClass": "Sua turma",
-  "discipline": "Matemática",
-  "grades": ["6º", "7º"],
-  "tags": ["palavra-chave", "outra-palavra"],
-  "description": "Uma frase curta que explica o que o jogo ensina.",
-  "instructions": "Como jogar, em uma ou duas frases.",
-  "duration": 5,
-  "version": "1.0.0",
-  "entry": "index.html",
-  "cover": "cover.svg",
-  "createdAt": "2026-11-02"
+  "name": "Circuito Ciência: Londrina GP",
+  "short_name": "Londrina GP",
+  "description": "Simulador educacional de Física e Biologia em pista de corrida ambientada em Londrina (PR).",
+  "start_url": "index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#06090f",
+  "theme_color": "#00e5ff",
+  "icons": [
+    {
+      "src": "cover.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
 }

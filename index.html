@@ -1,48 +1,128 @@
-<!doctype html>
-<html lang="pt-BR" data-theme="light">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
-    <title>Modelo de Jogo — Jogos VR</title>
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
-    <div class="app">
-      <header class="top">
-        <div>
-          <span class="kicker">Modelo</span>
-          <h1 id="title">Clique no Alvo</h1>
-          <p class="subtitle">Troque este jogo pelo seu. O contrato já está pronto.</p>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Circuito Ciência: Londrina GP — Cockpit Edition</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="gameCanvas"></canvas>
+    <div id="g-vignette"></div>
+
+    <!-- HUD Superior - Telemetria Biomédica e Corrida -->
+    <div id="hud-top">
+      <div class="hud-group">
+        <div class="hud-card">
+          <span class="hud-label">Posição</span>
+          <span class="hud-value" id="hud-pos">5º / 9</span>
         </div>
-        <button id="restart" class="btn" type="button">Reiniciar</button>
-      </header>
-
-      <main>
-        <div class="hud">
-          <span class="pill">Alvos: <strong id="score">0</strong>/<span id="total">10</span></span>
-          <span class="pill">Tempo: <strong id="timer">0,0s</strong></span>
+        <div class="hud-card">
+          <span class="hud-label">Volta</span>
+          <span class="hud-value" id="hud-lap">1 / 15</span>
         </div>
-
-        <div id="board" class="board" aria-label="Área do jogo">
-          <p id="start-hint" class="start-hint">Clique no alvo para começar</p>
+        <div class="hud-card">
+          <span class="hud-label">Vidas</span>
+          <div style="margin-top: 3px;">
+            <span class="life-dot" id="life-1"></span>
+            <span class="life-dot" id="life-2"></span>
+          </div>
         </div>
-      </main>
+      </div>
 
-      <footer class="bottom">
-        <p>Este é o arquivo <code>game.js</code>. Leia os comentários e adapte.</p>
-      </footer>
-    </div>
-
-    <div id="result" class="overlay" hidden>
-      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="result-title">
-        <div class="modal-icon" aria-hidden="true">🎯</div>
-        <h2 id="result-title">Muito bem!</h2>
-        <p id="result-text">Você concluiu o jogo.</p>
-        <button id="play-again" class="btn btn-primary full" type="button">Jogar de novo</button>
+      <div class="hud-group">
+        <div class="hud-card">
+          <span class="hud-label">Clima • Londrina</span>
+          <span class="hud-value" id="hud-weather" style="font-size: 0.92rem; color: #38bdf8;">☀️ Verão Seco</span>
+        </div>
+        <div class="hud-card">
+          <span class="hud-label">Pulso Piloto</span>
+          <span class="hud-value"><span class="heart-pulse">♥</span> <span id="hud-bpm">118</span> BPM</span>
+        </div>
+        <div class="hud-card" style="display:flex; align-items:center; gap:8px;">
+          <div>
+            <span class="hud-label">Força G</span>
+            <span class="hud-value" id="hud-gforce">1.0 G</span>
+          </div>
+          <div id="g-meter"><div id="g-dot"></div></div>
+        </div>
       </div>
     </div>
 
-    <script src="game.js"></script>
-  </body>
+    <div id="toast-alert">Clima mudando no circuito!</div>
+
+    <!-- Controles -->
+    <div id="controls-bar">
+      <button class="ctrl-btn" id="btn-left" aria-label="Faixa Esquerda">◀<span>Esquerda</span></button>
+      <div class="hud-card" style="text-align:center; pointer-events:none; opacity:0.9;">
+        <span class="hud-label">Tempo da Volta</span>
+        <span class="hud-value" id="hud-lap-timer" style="font-size:0.95rem;">20.0s</span>
+      </div>
+      <button class="ctrl-btn" id="btn-right" aria-label="Faixa Direita">▶<span>Direita</span></button>
+    </div>
+
+    <!-- Modal de Pergunta Científica -->
+    <div id="quiz-overlay">
+      <div class="quiz-box">
+        <span class="quiz-badge" id="quiz-topic">Física & Biologia</span>
+        <div class="quiz-telemetry" id="quiz-telemetry-bar">
+          <span>Velocidade: <strong>240 km/h</strong></span>
+          <span>Força G: <strong>2.4 G</strong></span>
+          <span>Pulso: <strong>148 BPM</strong></span>
+        </div>
+        <div class="quiz-question" id="quiz-question">Carregando desafio...</div>
+        <div class="quiz-options" id="quiz-options"></div>
+        <div id="quiz-feedback"></div>
+      </div>
+    </div>
+
+    <!-- Tela Inicial -->
+    <div class="screen-overlay" id="start-screen">
+      <h1 class="screen-title">Circuito Ciência: Londrina GP</h1>
+      <p class="screen-subtitle">
+        Visão realista de cockpit em primeira pessoa! Pilote no circuito inspirado no Japão ambientado em Londrina, sinta a visão em túnel da Força G e analise como a física e a biologia reagem a cada volta.
+      </p>
+      <div class="rules-grid">
+        <div class="rule-item">
+          <strong>🏎️ Cockpit Realista</strong>
+          Volante dinâmico, painel digital, limpador de para-brisa na chuva e som sintetizado de motor e batimentos cardíacos.
+        </div>
+        <div class="rule-item">
+          <strong>🧬 Física & Biologia</strong>
+          A cada volta (20s), responda sobre Força G, visão em túnel, batimentos e velocidade (carro vs. avião).
+        </div>
+        <div class="rule-item">
+          <strong>🌦️ Clima Dinâmico</strong>
+          Muda aleatoriamente entre 1 e 3 minutos: Verão, Primavera, Chuva Intensa e Ventos Fortes.
+        </div>
+        <div class="rule-item">
+          <strong>⚠️ Regras de Eliminação</strong>
+          15 voltas e 2 vidas: bater ou errar custa 1 vida e 1 posição. Cair para 9º lugar encerra a prova!
+        </div>
+      </div>
+      <button class="primary-btn" id="start-btn">Entrar no Cockpit</button>
+    </div>
+
+    <!-- Tela Final -->
+    <div class="screen-overlay" id="end-screen" style="display:none;">
+      <h1 class="screen-title" id="end-title">Fim de Prova!</h1>
+      <p class="screen-subtitle" id="end-desc">Resultado da telemetria científica.</p>
+      <div class="rules-grid" style="max-width:480px;">
+        <div class="rule-item">
+          <strong>Posição Final</strong>
+          <span id="stat-pos" style="font-size:1.2rem; font-weight:bold;">1º Lugar</span>
+        </div>
+        <div class="rule-item">
+          <strong>Acertos Científicos</strong>
+          <span id="stat-score" style="font-size:1.2rem; font-weight:bold;">0 / 15</span>
+        </div>
+      </div>
+      <button class="primary-btn" id="restart-btn">Correr Novamente</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
 </html>
